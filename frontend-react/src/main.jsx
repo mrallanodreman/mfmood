@@ -1,7 +1,10 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.jsx';
+import { applyDeviceProfile } from './lib/device.js';
 import './styles.css';
+
+applyDeviceProfile();
 
 /**
  * Protección frente a fallos de renderizado.

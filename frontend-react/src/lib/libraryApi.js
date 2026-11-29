@@ -121,10 +121,18 @@ export const prepareTrackDownload = (id, token) => request(
 );
 
 const YOUTUBE_ID = /^[A-Za-z0-9_-]{11}$/;
+const LOCAL_AUDIO_URL = /^\/(?:allmusic\/)?tracks\/[^/?#]+\/audio(?:[?#]|$)/;
+const WATCH_PAGE_URL = /^https:\/\/(?:www\.|m\.)?youtube\.com\/watch(?:[?#]|$)|^https:\/\/youtu\.be\//i;
 export function toPersonalTrack(item) {
   if (!item || typeof item !== 'object') return null;
   const id = normalizeText(item.id || item.videoId || '', 50);
-  const legacySrc = safeUrl(item.directSrc || item.src || item.url);
+  // `/search` devuelve `url` con la página de YouTube, no con audio: nunca debe
+  // convertirse en `src` del <audio>. Sólo las URLs locales de música subida
+  // (/tracks/<id>/audio) y los `directSrc`/`src` históricos son reproducibles.
+  const directCandidate = safeUrl(item.directSrc || item.src);
+  const uploadedUrl = safeUrl(item.url);
+  const legacySrc = directCandidate && !WATCH_PAGE_URL.test(directCandidate) ? directCandidate
+    : (uploadedUrl?.startsWith('/') && LOCAL_AUDIO_URL.test(uploadedUrl) ? uploadedUrl : null);
   const oldId = /(?:^|\/)stream\/([\w-]{11})(?:\?|$)/.exec(String(item.src || ''));
   const videoId = YOUTUBE_ID.test(id) ? id : oldId?.[1] || '';
   const directSrc = legacySrc && !legacySrc.includes('/stream/') ? mediaUrl(legacySrc) : null;

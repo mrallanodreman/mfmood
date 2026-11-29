@@ -41,14 +41,33 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header('Content-Length', '0')
             self.end_headers()
             return
-        if path in ('/allmusic/', '/allmusic/radio'):
+        # Canonical público es root; /allmusic sigue siendo alias legacy.
+        canonical = path[len('/allmusic'):] or '/' if path.startswith('/allmusic') else path
+        if canonical in ('/', '/radio', '/allmusic/'):
             return self.send_file(DIST / 'index.html', 'text/html; charset=utf-8')
-        if path.startswith('/allmusic/assets/'):
-            relative = path.removeprefix('/allmusic/')
+        if canonical.startswith('/assets/'):
+            relative = canonical.lstrip('/')
             if '..' in Path(relative).parts:
                 return self.send_error(403)
             return self.send_file(DIST / relative)
-        if path == '/allmusic/radio/now':
+        if canonical == '/search':
+            return self.send_json({'results': [{
+                'id': 'abcdefghijk',
+                'title': 'Canción de prueba',
+                'uploader': 'Artista de prueba',
+                'thumbnail': '',
+                'duration': 180,
+                'url': 'https://www.youtube.com/watch?v=abcdefghijk',
+            }]})
+        if canonical.startswith('/stream/'):
+            data = b'ID3\x03\x00\x00\x00\x00\x00\x00'
+            self.send_response(200)
+            self.send_header('Content-Type', 'audio/mpeg')
+            self.send_header('Content-Length', str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+            return
+        if canonical == '/radio/now':
             return self.send_json({
                 'playing': True,
                 'track': {
@@ -68,15 +87,16 @@ class Handler(BaseHTTPRequestHandler):
                 'moods': [], 'next_mood': {'mood': 'jazz piano relax', 'uses': 1},
                 'stream_url': ''
             })
-        if path == '/allmusic/playlists':
+        if canonical == '/playlists':
             return self.send_json([])
-        if path == '/allmusic/tracks/public':
+        if canonical == '/tracks/public':
             return self.send_json({'tracks': []})
         self.send_error(404)
 
     def do_POST(self):
         path = urlparse(self.path).path
-        if path != '/allmusic/radio/like':
+        canonical = path[len('/allmusic'):] or '/' if path.startswith('/allmusic') else path
+        if canonical != '/radio/like':
             return self.send_error(404)
         length = int(self.headers.get('Content-Length', '0'))
         data = json.loads(self.rfile.read(length) or b'{}')

@@ -2,12 +2,12 @@ import { chromium } from 'playwright';
 
 const base = 'http://127.0.0.1:8123';
 const cases = [
-  { path: '/allmusic', selector: '.stage', label: 'sin barra final' },
-  { path: '/allmusic/', selector: '.stage', label: 'portada principal' },
-  { path: '/allmusic/#playlists', selector: '#playlists', label: 'playlists antiguas' },
-  { path: '/allmusic/#mymusic', selector: '#mymusic', label: 'panel de artista' },
-  { path: '/allmusic/#cartelera', selector: '#cartelera', label: 'cartelera' },
-  { path: '/allmusic/radio', selector: '.stage', label: 'alias radio' },
+  { path: '/', selector: '.stage', label: 'portada principal' },
+  { path: '/radio', selector: '.stage', label: 'alias radio' },
+  { path: '/#playlists', selector: '#playlists', label: 'playlists históricas' },
+  { path: '/#mymusic', selector: '#mymusic', label: 'panel de artista' },
+  { path: '/#cartelera', selector: '#cartelera', label: 'cartelera' },
+  { path: '/allmusic', selector: '.stage', label: 'alias legacy' },
 ];
 
 const browser = await chromium.launch({ headless: true });
@@ -32,7 +32,7 @@ try {
       if (fallback || boundary || !layout) {
         errors.push(`Fallback ${fallback}, error boundary ${boundary}, sidebar ${layout}`);
       }
-      if (entry.path === '/allmusic/') {
+      if (entry.path === '/') {
         const like = page.locator('.stage__like-button');
         await like.waitFor({ state: 'visible', timeout: 10000 });
         const nextToMode = await like.evaluate((button) =>
@@ -54,6 +54,20 @@ try {
         );
         if (await like.getAttribute('aria-pressed') !== 'true') {
           errors.push('El like no se activó en la canción sonando');
+        }
+        await page.locator('.stage__controls .control--search').click();
+        await page.locator('#personal-track-query').fill('prueba');
+        await page.locator('.personal-search__form button[type="submit"]').click();
+        await page.locator('.personal-search__result').first.waitFor({ state: 'visible', timeout: 10000 });
+        await page.locator('.personal-search__result').first.click();
+        await page.waitForFunction(
+          () => document.querySelector('audio')?.currentSrc.includes('/stream/abcdefghijk?fast=1'),
+          null,
+          { timeout: 10000 }
+        );
+        const mediaSrc = await page.locator('audio').evaluate((node) => node.currentSrc);
+        if (mediaSrc.includes('youtube.com/watch')) {
+          errors.push('El reproductor recibió la página de YouTube en lugar del stream local');
         }
       }
       if (response.status() !== 200) errors.push(`HTTP status ${response.status()}`);

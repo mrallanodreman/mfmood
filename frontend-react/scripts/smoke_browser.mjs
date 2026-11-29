@@ -58,8 +58,8 @@ try {
         await page.locator('.stage__controls .control--search').click();
         await page.locator('#personal-track-query').fill('prueba');
         await page.locator('.personal-search__form button[type="submit"]').click();
-        await page.locator('.personal-search__result').first.waitFor({ state: 'visible', timeout: 10000 });
-        await page.locator('.personal-search__result').first.click();
+        await page.locator('.personal-search__result').first().waitFor({ state: 'visible', timeout: 10000 });
+        await page.locator('.personal-search__result').first().click();
         await page.waitForFunction(
           () => document.querySelector('audio')?.currentSrc.includes('/stream/abcdefghijk?fast=1'),
           null,

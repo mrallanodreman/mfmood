@@ -3856,6 +3856,10 @@ html[data-device='phone'] .layout {
 html[data-device='phone'] .layout > .content { order: 1; display: grid; gap: 14px; min-width: 0; }
 html[data-device='phone'] .layout > .sidebar { order: 2; position: static; min-width: 0; }
 html[data-device='phone'] .layout > .rail { order: 3; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; }
+/* En columna, `align-self: start` del sidebar base lo deja en max-content
+   (726px en un teléfono de 390px). Forzar stretch evita el desbordamiento. */
+html[data-device='phone'] .layout > .sidebar,
+html[data-device='phone'] .layout > .rail { align-self: stretch; width: 100%; }
 html[data-device='phone'] .content__grid { grid-template-columns: minmax(0, 1fr); }
 
 html[data-device='phone'] .sidebar__identity,
@@ -3864,6 +3868,7 @@ html[data-device='phone'] .sidebar__shortcuts,
 html[data-device='phone'] .sidebar__equalizer { display: none; }
 html[data-device='phone'] .sidebar__nav {
   display: flex;
+  min-width: 0;
   gap: 8px;
   margin: 0;
   padding: 2px 2px 8px;

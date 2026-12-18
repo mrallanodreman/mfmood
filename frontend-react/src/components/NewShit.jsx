@@ -133,9 +133,7 @@ export function NewShit({ playing, mode, selectedTrack, onToggle, onPlayTrack, o
               aria-label={`Desplegar el radio y escuchar a ${artist.name}`}
             >
               <span className="newshit__sleeve-wrap">
-                <span className={`newshit__disc ${sounding ? 'newshit__disc--spin' : ''}`} aria-hidden="true">
-                  <span className="newshit__disc-label">{artist.name}</span>
-                </span>
+                <span className={`newshit__disc ${sounding ? 'newshit__disc--spin' : ''}`} aria-hidden="true" />
                 <img
                   className="newshit__sleeve"
                   src={artist.image}

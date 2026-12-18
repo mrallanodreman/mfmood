@@ -15,6 +15,7 @@ import { toPersonalTrack } from './lib/libraryApi.js';
 import { RequestBar } from './components/RequestBar.jsx';
 import { MoodBoard } from './components/MoodBoard.jsx';
 import { NewShit } from './components/NewShit.jsx';
+import { ChatTemp } from './components/ChatTemp.jsx';
 import { ArtistArticle } from './components/ArtistArticle.jsx';
 import { CommunityCarousel } from './components/CommunityCarousel.jsx';
 import { TopRequested } from './components/TopRequested.jsx';
@@ -318,7 +319,10 @@ export default function App() {
                 <QueuePanel items={data.queue} nextMood={data.nextMood} />
                 <MostLikedPanel items={data.mostLiked} />
               </div>
-              <HistoryPanel items={data.history} />
+              <div className="content__history-stack">
+                <HistoryPanel items={data.history} />
+                <ChatTemp />
+              </div>
             </div>
           ) : null}
 

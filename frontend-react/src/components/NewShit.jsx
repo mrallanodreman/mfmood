@@ -119,8 +119,8 @@ export function NewShit({ playing, mode, selectedTrack, onToggle, onPlayTrack, o
   return (
     <section className="newshit panel" id="newshit" aria-labelledby="newshit-title">
       <div className="section-head">
-        <h2 id="newshit-title">NEWSHIT</h2>
-        <span className="section-head__hint">en promo · Vittorio</span>
+        <h2 id="newshit-title">ARTISTAS NUEVOS</h2>
+        <span className="section-head__hint">new artist · descubrí música</span>
       </div>
 
       <div className="newshit__stage">
